@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-route
 import { WebSettingsProvider } from './context/WebSettingsContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { PortalDataProvider } from './context/PortalDataContext';
+import { isSupabaseConfigured } from './supabase';
 import ScrollToTop from './components/ScrollToTop';
 import ProtectedRoute from './components/ProtectedRoute';
 import PublicLayout from './layouts/PublicLayout';
@@ -226,6 +227,12 @@ function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
+      {!isSupabaseConfigured && (
+        <div className="bg-amber-500 text-slate-950 text-xs font-bold text-center px-4 py-2">
+          Konfigurasi Supabase belum aktif — tambahkan <code className="bg-black/10 px-1.5 py-0.5 rounded">VITE_SUPABASE_URL</code> dan{' '}
+          <code className="bg-black/10 px-1.5 py-0.5 rounded">VITE_SUPABASE_ANON_KEY</code> di Vercel Environment Variables lalu Redeploy.
+        </div>
+      )}
       <WebSettingsProvider>
         <AuthProvider>
           <PortalDataProvider>
