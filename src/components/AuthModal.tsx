@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ShieldCheck, Lock, User, X, Send, CheckCircle2,
   UserPlus, Loader2, Eye, EyeOff, Building2
 } from 'lucide-react';
 import { supabase } from '../supabase';
+import { PUBLIC_ROUTES } from '../routes/routeConfig';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -16,6 +18,7 @@ interface AuthModalProps {
 }
 
 export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModalProps) {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'signin' | 'signup_kontributor' | 'signup_pengelola'>('signin');
 
   const [role, setRole] = useState<'admin' | 'petugas' | 'kontributor' | 'pengelola_perpus'>('petugas');
@@ -53,38 +56,34 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
     setIsSubmitting(true);
 
     try {
-      // 1. Cek terlebih dahulu ke database Supabase (users_cms)
-      const { data: dbUser } = await supabase
+      // Validasi penuh hanya melalui database Supabase (tabel users_cms)
+      const { data: dbUser, error } = await supabase
         .from('users_cms')
         .select('*')
         .eq('username', username.trim())
         .eq('password', password)
         .eq('role', role)
-        .eq('status', 'Aktif')
         .maybeSingle();
 
-      if (dbUser) {
-        onLoginSuccess({ name: dbUser.nama, role: dbUser.role, username: dbUser.username });
-        onClose();
+      if (error) {
+        setLoginError('Gagal memverifikasi akun ke database. Silakan coba beberapa saat lagi.');
         return;
       }
 
-      // 2. Fallback akun demo bawaan
-      if (role === 'admin' && username === 'admin' && password === 'admin123') {
-        onLoginSuccess({ name: 'Superadmin', role: 'admin', username: 'admin' });
-        onClose();
-      } else if (role === 'petugas' && username === 'petugas' && password === 'petugas123') {
-        onLoginSuccess({ name: 'Petugas', role: 'petugas', username: 'petugas' });
-        onClose();
-      } else if (role === 'kontributor' && username === 'kontributor' && password === 'kontributor123') {
-        onLoginSuccess({ name: 'Dr. Ramlan (Kontributor)', role: 'kontributor', username: 'kontributor' });
-        onClose();
-      } else if (role === 'pengelola_perpus' && username === 'pengelola' && password === 'pengelola123') {
-        onLoginSuccess({ name: 'Perpustakaan Desa Suwawa', role: 'pengelola_perpus', username: 'pengelola' });
-        onClose();
-      } else {
-        setLoginError(`Username / Password salah atau akun belum aktif untuk peran ${role.replace('_', ' ').toUpperCase()}!`);
+      if (!dbUser) {
+        setLoginError(
+          `Username atau Password salah, atau akun tidak terdaftar untuk peran ${role.replace('_', ' ').toUpperCase()}!`
+        );
+        return;
       }
+
+      if (dbUser.status && dbUser.status !== 'Aktif') {
+        setLoginError('Akun Anda belum aktif atau sedang dinonaktifkan. Silakan hubungi Administrator.');
+        return;
+      }
+
+      onLoginSuccess({ name: dbUser.nama, role: dbUser.role, username: dbUser.username });
+      onClose();
     } catch {
       setLoginError('Terjadi gangguan koneksi saat memverifikasi akun.');
     } finally {
@@ -253,7 +252,19 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-bold text-slate-700">Password</label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      navigate(PUBLIC_ROUTES.FORGOT_PASSWORD);
+                    }}
+                    className="text-[11px] font-bold text-[#1e3a8a] hover:underline cursor-pointer"
+                  >
+                    Lupa password?
+                  </button>
+                </div>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -284,14 +295,6 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
                 <span>{isSubmitting ? 'Memverifikasi...' : 'Sign In ke Dashboard'}</span>
               </button>
             </form>
-
-            <div className="mt-5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-500 space-y-1">
-              <p className="font-bold text-slate-700">Kredensial Demo Bawaan:</p>
-              <p>• Admin: <strong className="text-slate-800">admin</strong> / <strong className="text-slate-800">admin123</strong></p>
-              <p>• Petugas: <strong className="text-slate-800">petugas</strong> / <strong className="text-slate-800">petugas123</strong></p>
-              <p>• Pengelola Perpus: <strong className="text-slate-800">pengelola</strong> / <strong className="text-slate-800">pengelola123</strong></p>
-              <p>• Kontributor: <strong className="text-slate-800">kontributor</strong> / <strong className="text-slate-800">kontributor123</strong></p>
-            </div>
           </div>
         )}
 

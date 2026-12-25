@@ -9,6 +9,8 @@ export const PUBLIC_ROUTES = {
   PROFIL: '/profil-instansi',
   INFOGRAFIS: '/infografis',
   LOGIN: '/login',
+  FORGOT_PASSWORD: '/lupa-password',
+  RESET_PASSWORD: '/reset-password',
   REGISTER_KONTRIBUTOR: '/daftar/kontributor',
   REGISTER_PENGELOLA: '/daftar/pengelola-perpustakaan',
   DASHBOARD: '/dashboard',

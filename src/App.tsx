@@ -17,6 +17,8 @@ import BeritaDetailPage from './pages/BeritaDetailPage';
 import ProfilInstansi from './components/ProfilInstansi';
 import TentangKami from './components/TentangKami';
 import AuthPage from './pages/AuthPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 // Panel Dashboard Berdasarkan Peran
@@ -122,6 +124,8 @@ function AppRoutes() {
         {/* 2. AUTENTIKASI & PENDAFTARAN (DEDICATED ROUTES)              */}
         {/* ============================================================ */}
         <Route path={PUBLIC_ROUTES.LOGIN} element={<AuthPage initialTab="signin" />} />
+        <Route path={PUBLIC_ROUTES.FORGOT_PASSWORD} element={<ForgotPasswordPage />} />
+        <Route path={PUBLIC_ROUTES.RESET_PASSWORD} element={<ResetPasswordPage />} />
         <Route
           path={PUBLIC_ROUTES.REGISTER_KONTRIBUTOR}
           element={<AuthPage initialTab="signup_kontributor" />}
